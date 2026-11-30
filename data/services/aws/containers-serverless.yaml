@@ -195,6 +195,12 @@
   summary: Managed REST APIs (usage plans, API keys, caching, private APIs), lower-cost HTTP APIs, and WebSocket APIs, fronting Lambda, HTTP backends, or AWS services.
   docs: https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
   pricing: https://aws.amazon.com/api-gateway/pricing/
+- slug: api-portal
+  name: API Portal in API Gateway
+  status: ga
+  summary: Discovers APIs behind API Gateway REST APIs, Application Load Balancer, and CloudFront across an account or AWS organization, classifies shadow, managed, zombie, and orphaned APIs, evaluates security posture, and publishes documentation portals. HTTP and WebSocket APIs are not discovered.
+  docs: https://docs.aws.amazon.com/apigateway/latest/developerguide/apiportal.html
+  pricing: https://aws.amazon.com/api-gateway/pricing/
 - slug: appsync
   name: AWS AppSync
   status: ga

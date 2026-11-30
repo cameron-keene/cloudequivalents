@@ -447,6 +447,7 @@ rows:
     azure: [azure-firewall]
   differences:
     - Rules. Network Firewall uses stateless rules plus Suricata-compatible stateful rules (and AWS-managed threat signatures). Azure Firewall uses network, application (FQDN), and DNAT rule collections in a firewall policy, with IDPS and TLS inspection in the Premium tier.
+    - Wildcard FQDNs. Azure Firewall network rules accept wildcard FQDNs such as *.contoso.com for any TCP or UDP protocol (generally available Nov 23, 2026). That requires the firewall's DNS proxy, and Microsoft's documentation currently lists support in West Central US, East Asia, and UK South. Network Firewall domain lists support .example.com wildcards but inspect only the HTTP Host header and TLS SNI.
     - Deployment. Network Firewall places endpoints in a subnet in each AZ, and you route traffic through them. Azure Firewall is deployed in a hub virtual network (or a secured Virtual WAN hub), with UDRs sending spoke traffic to it.
     - Tiers. Azure Firewall comes in Basic (up to 250 Mbps), Standard, and Premium. Network Firewall has a single tier with optional features.
   pricing:
@@ -458,8 +459,11 @@ rows:
   related: [web-application-firewall, firewall-policy-management, route-tables]
   sources:
     - https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html
+    - https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-domain-names.html
     - https://learn.microsoft.com/en-us/azure/firewall/overview
     - https://learn.microsoft.com/en-us/azure/firewall/choose-firewall-sku
+    - https://learn.microsoft.com/en-us/azure/firewall/fqdn-filtering-network-rules
+    - https://azure.microsoft.com/updates?id=582030
     - https://learn.microsoft.com/en-us/azure/architecture/aws-professional/networking
   gcp:
     services:
@@ -469,9 +473,11 @@ rows:
     differences:
     - Firewall endpoints are zonal and associated with VPC networks; no route changes are needed.
     - Cloud NGFW Standard adds FQDN objects and threat intelligence without endpoints.
+    - Cloud NGFW FQDN objects don't accept wildcards, unlike Azure Firewall wildcard FQDNs and Network Firewall domain-list wildcards.
     pricing: Cloud NGFW Enterprise bills firewall endpoint hours plus data processed.
     sources:
     - https://docs.cloud.google.com/firewall/docs/about-intrusion-prevention
+    - https://docs.cloud.google.com/firewall/docs/fqdn-objects-overview
     - https://cloud.google.com/firewall/pricing
 
 - id: web-application-firewall
@@ -485,11 +491,11 @@ rows:
     azure: [azure-waf]
   differences:
     - Attachment. AWS WAF web ACLs attach to CloudFront, ALB, API Gateway, AppSync, Cognito, App Runner, and Verified Access. Azure WAF policies attach to Application Gateway, Front Door, or Application Gateway for Containers.
-    - Rule sets. AWS offers managed rule groups (including paid Bot Control and Fraud Control) and marketplace rules. Azure offers Microsoft's default rule set (OWASP-based), bot manager rules, custom rules, and rate limiting.
+    - Rule sets. AWS offers managed rule groups, including Bot Control, Fraud Control, and the API Security and AI Security rule groups announced Nov 23, 2026, plus marketplace rules. Azure offers Microsoft's default rule set (OWASP-based), bot manager rules, custom rules, and rate limiting.
     - AWS WAF Classic is going through a planned end-of-life process, so migrate any Classic web ACLs.
   pricing:
-    aws: Per web ACL and rule per month plus per million requests, and extra for Bot Control and Fraud Control.
-    azure: On Application Gateway, the WAF_v2 tier's hourly and capacity unit pricing. On Front Door, Premium includes managed rules, and Standard supports custom rules only.
+    aws: Through Jan 31, 2027, billed per web ACL and rule per month plus per million requests, with extra charges for Bot Control and Fraud Control. From Feb 1, 2027, billed hourly per protected resource, a base fee for every inspected request, and a premium fee for requests that advanced protections evaluate (Bot Control targeted protections, Fraud Control, and the API Security and AI Security rule groups). Each web ACL includes up to 2,500 WCUs, and adding or reordering rules no longer changes the rate. Bot Control common protections and the Anti-DDoS rule group bill at the base request rate. The premium fee is charged once per request even if several advanced protections evaluate it. Blocked requests are still billed. Shield Advanced subscribers and CloudFront flat-rate plans are unchanged. See the official AWS WAF pricing page.
+    azure: On Application Gateway, the WAF_v2 tier's hourly and capacity unit pricing, with WAF policies and rules included. On Front Door, Premium includes managed rules, and Standard supports custom rules only.
   exams:
     aws: [SCS-C03, SAA-C03]
     azure: [AZ-700, SC-500]
@@ -497,6 +503,9 @@ rows:
   sources:
     - https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html
     - https://docs.aws.amazon.com/waf/latest/developerguide/classic-waf-chapter.html
+    - https://aws.amazon.com/about-aws/whats-new/2026/11/aws-waf-introduces-simplified-pricing/
+    - https://aws.amazon.com/blogs/security/introducing-aws-waf-simplified-pricing/
+    - https://aws.amazon.com/waf/pricing/
     - https://learn.microsoft.com/en-us/azure/web-application-firewall/overview
     - https://learn.microsoft.com/en-us/azure/architecture/aws-professional/networking
   gcp:
@@ -506,8 +515,8 @@ rows:
     answer: AWS WAF maps to Google Cloud Armor security policies with preconfigured WAF rules, custom rules, and rate limiting on load balancers.
     differences:
     - Cloud Armor attaches to Application Load Balancers and other supported load balancers, not directly to APIs or functions.
-    - Cloud Armor Enterprise adds managed protection features on top of Standard.
-    pricing: Standard pricing is usage-based, including a charge per million requests; Cloud Armor Enterprise is a subscription or pay-as-you-go enrollment.
+    - Cloud Armor Enterprise adds managed protection features on top of Standard. From Feb 1, 2027, AWS WAF's model (hourly per protected resource, with rules no longer changing the rate) is closer to Cloud Armor Enterprise than to Standard, which still bills per policy, per rule, and per request.
+    pricing: Standard pricing is usage-based, including a charge per million requests; Cloud Armor Enterprise is a subscription or pay-as-you-go enrollment that covers a set number of protected resources.
     sources:
     - https://docs.cloud.google.com/armor/docs/cloud-armor-overview
     - https://cloud.google.com/armor/pricing
@@ -1192,6 +1201,7 @@ rows:
     - Deployment. ALB is a managed endpoint that needs no dedicated subnet sizing. Application Gateway v2 is deployed into its own dedicated subnet and autoscales in capacity units.
     - Features. ALB can authenticate users (OIDC or Cognito) and invoke Lambda targets. Application Gateway offers URL rewrites, mutual TLS, and Private Link, with WAF built in on the WAF_v2 tier.
     - Global. Both are regional. For global HTTP load balancing, use CloudFront or Global Accelerator on AWS, and Front Door on Azure.
+    - Managed Envoy. For workloads that need a raw Envoy configuration rather than ALB or Application Gateway rules, see Elastic Load Balancing for Envoy (generally available Nov 25, 2026) in the managed Envoy proxy comparison. AWS says ALB and NLB remain the right choice for most standard load-balancing needs.
   pricing:
     aws: Per ALB-hour plus per Load Balancer Capacity Unit (LCU)-hour.
     azure: Fixed gateway-hour plus per capacity unit-hour, by tier (Standard_v2 or WAF_v2).
@@ -1200,7 +1210,7 @@ rows:
     azure: [AZ-104, AZ-700]
   flags:
     - Application Gateway v1 retired April 28, 2026, and Microsoft is decommissioning remaining v1 deployments. Older study material may still show v1 SKUs.
-  related: [network-load-balancing, web-application-firewall, cdn]
+  related: [network-load-balancing, web-application-firewall, cdn, managed-envoy-proxy]
   sources:
     - https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
     - https://learn.microsoft.com/en-us/azure/application-gateway/overview
@@ -1215,6 +1225,43 @@ rows:
     - The global external Application Load Balancer runs at Google's edge, combining ALB and some Global Accelerator and CloudFront behavior.
     - Cloud Armor and Cloud CDN attach to its backend services.
     pricing: Hourly charge per forwarding rule plus per-GiB data processed by region.
+    sources:
+    - https://docs.cloud.google.com/load-balancing/docs/application-load-balancer
+    - https://cloud.google.com/load-balancing/pricing
+
+- id: managed-envoy-proxy
+  group: load-balancing
+  capability: Managed Envoy proxy
+  what_for: Run your own Envoy configuration at production scale without operating the proxy fleet, including upgrades, patching, and capacity across availability zones.
+  match: none
+  answer: Azure has no first-party load balancer that accepts your own Envoy configuration. Application Gateway and Application Gateway for Containers remain the managed Layer 7 options, and you configure them through Azure's model rather than a raw Envoy bootstrap.
+  providers:
+    aws: [elb-for-envoy]
+    azure: []
+  differences:
+    - ELB for Envoy, generally available Nov 25, 2026, is a new load balancer type next to Application Load Balancer and Network Load Balancer. You bring an Envoy bootstrap configuration or connect your own xDS control plane, and AWS runs the proxies on dedicated Nitro-isolated instances in your VPC, scales them across at least two Availability Zones, and patches Envoy and the OS.
+    - It supports Lua and WebAssembly filters, external processing, ACM certificates, AWS WAF, and an Envoy Gateway provider for Kubernetes. Official docs say ALB and NLB remain the right choice for most standard load-balancing needs, and that this is for teams that need Envoy's full feature set. At launch it was available in 14 AWS Regions.
+    - Application Gateway and Application Gateway for Containers are Azure's managed Layer 7 load balancers, but they are not a drop-in for a self-managed Envoy fleet. We didn't find an Azure service that takes your Envoy configuration as-is.
+  pricing:
+    aws: See the official Elastic Load Balancing pricing page.
+    azure: Not applicable.
+  exams:
+    aws: [SAA-C03, ANS-C01]
+    azure: [AZ-700]
+  related: [application-load-balancing, network-load-balancing, web-application-firewall]
+  sources:
+    - https://aws.amazon.com/about-aws/whats-new/2026/11/elastic-load-balancing-for-envoy-generally-available
+    - https://docs.aws.amazon.com/elasticloadbalancing/latest/elbproxy/what-is.html
+    - https://aws.amazon.com/elasticloadbalancing/pricing/
+    - https://learn.microsoft.com/en-us/azure/application-gateway/overview
+  gcp:
+    services:
+    - application-load-balancer
+    match: none
+    answer: Google Cloud has no load balancer that accepts your own Envoy configuration. Regional and global Application Load Balancers are built on Envoy, but you configure them through Google's load balancer resources, not a raw Envoy config. Custom logic goes through Service Extensions.
+    differences:
+    - The data plane is Envoy, but the control plane is Google's. That is not a drop-in for a self-managed Envoy fleet the way ELB for Envoy is.
+    pricing: Application Load Balancers are billed as Cloud Load Balancing. See the official load balancing pricing page.
     sources:
     - https://docs.cloud.google.com/load-balancing/docs/application-load-balancer
     - https://cloud.google.com/load-balancing/pricing

@@ -198,7 +198,7 @@ rows:
     aws: [s3-storage-classes, amazon-glacier-vaults]
     azure: [blob-access-tiers]
   differences:
-    - Granularity. In S3 the storage class is set per object. On Azure the tier is set per block blob, with a default tier (hot, cool, cold, or smart) set on the account.
+    - Granularity. In S3 the storage class is set per object, and as of Nov 29, 2026, general purpose buckets can also set a default storage class of Standard or Intelligent-Tiering for uploads that don't name a class. On Azure the tier is set per block blob, with a default tier (hot, cool, cold, or smart) set on the account.
     - Archive. Azure has one archive tier. Rehydration takes up to 15 hours and must go to an online tier before you can read. S3 has two archive classes, Glacier Flexible Retrieval (minutes to hours) and Deep Archive (within 12 hours for standard retrieval, lowest cost), and restores create a temporary copy.
     - Redundancy limits. Blob archive isn't supported in ZRS, GZRS, or RA-GZRS accounts. S3 Glacier classes keep their multi-AZ design.
     - Single-zone tiers. S3 One Zone-IA has no matching Azure tier. The nearest is the cool tier in an LRS account.
@@ -215,6 +215,7 @@ rows:
   related: [auto-tiering, object-lifecycle, low-latency-object]
   sources:
     - https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-default-storage-class.html
     - https://docs.aws.amazon.com/amazonglacier/latest/dev/introduction.html
     - https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview
     - https://learn.microsoft.com/en-us/azure/architecture/aws-professional/storage
@@ -244,8 +245,8 @@ rows:
   differences:
     - Timing. Intelligent-Tiering moves objects to Infrequent Access after 30 days and Archive Instant Access after 90. Smart tier moves to cool after 30 days and to cold after 60 more days (90 in total).
     - Archive. Intelligent-Tiering can optionally add Archive Access and Deep Archive Access tiers. Smart tier stays on online tiers and never archives.
-    - Scope. Intelligent-Tiering is a storage class you set per object or with lifecycle rules. Smart tier is the account's default access tier and applies to blobs without an explicit tier. Once a blob gets an explicit tier, it can't go back to smart tier.
-    - Requirements. Smart tier needs a zone-redundant (ZRS, GZRS, or RA-GZRS) GPv2 account. Intelligent-Tiering works in any general purpose bucket.
+    - Scope. As of Nov 29, 2026, Intelligent-Tiering can be set as the default storage class on a general purpose bucket, so uploads without an x-amz-storage-class header land there instead of Standard. You can still set the class per object or with lifecycle rules. Only new writes take the bucket default; existing objects stay put unless you move them with a Lifecycle rule. Copies without the header take the destination bucket's default, and replicas keep the source or replication-configured class. Smart tier is the account's default access tier and applies to blobs without an explicit tier. Once a blob gets an explicit tier, it can't go back to smart tier.
+    - Requirements. Smart tier needs a zone-redundant (ZRS, GZRS, or RA-GZRS) GPv2 account. The Intelligent-Tiering bucket default works on any general purpose bucket. The only bucket-default choices on S3 are Intelligent-Tiering and Standard.
     - Small objects. Both leave objects under 128 KB (KiB on Azure) in the frequent or hot tier and don't charge monitoring for them.
   pricing:
     aws: Per GB-month for each access tier plus a monthly monitoring and automation fee per object of 128 KB or larger. No retrieval fees.
@@ -258,6 +259,8 @@ rows:
   related: [storage-classes, object-lifecycle]
   sources:
     - https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html
+    - https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-intelligent-tiering-default-storage-class/
+    - https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-default-storage-class.html
     - https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-smart
   gcp:
     services:
@@ -266,7 +269,7 @@ rows:
     answer: S3 Intelligent-Tiering maps to Autoclass, which moves each object between storage classes based on access.
     differences:
     - Autoclass is enabled per bucket; the coldest class it uses is Nearline by default and can be set to Archive.
-    - Objects move back to Standard when accessed.
+    - Objects move back to Standard when accessed. Unlike the S3 bucket default, Autoclass ignores a storage class on the upload request, and every object starts in Standard. When you turn Autoclass on, existing objects move to Standard (with a one-time enablement charge).
     pricing: Standard storage-class rates for the class an object is in, plus an Autoclass management fee. See Cloud Storage pricing.
     sources:
     - https://docs.cloud.google.com/storage/docs/autoclass

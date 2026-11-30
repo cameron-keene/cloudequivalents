@@ -14,7 +14,7 @@
 - slug: s3-intelligent-tiering
   name: Amazon S3 Intelligent-Tiering
   status: ga
-  summary: A storage class that moves objects between Frequent, Infrequent (after 30 days without access), and Archive Instant (after 90 days) tiers automatically, with optional Archive and Deep Archive tiers. Objects under 128 KB aren't monitored and stay in Frequent Access.
+  summary: A storage class that moves objects between Frequent, Infrequent (after 30 days without access), and Archive Instant (after 90 days) tiers automatically, with optional Archive and Deep Archive tiers. Objects under 128 KB aren't monitored and stay in Frequent Access. General purpose buckets can set Intelligent-Tiering as the default storage class for new uploads that don't name a class.
   docs: https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html
   pricing: https://aws.amazon.com/s3/pricing/
 - slug: amazon-glacier-vaults

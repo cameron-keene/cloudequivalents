@@ -181,6 +181,12 @@
   summary: Layer 7 load balancer with host, path, header, and query routing, TLS offload, authentication (OIDC and Cognito), gRPC, WebSockets, and Lambda targets.
   docs: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
   pricing: https://aws.amazon.com/elasticloadbalancing/pricing/
+- slug: elb-for-envoy
+  name: Elastic Load Balancing for Envoy
+  status: ga
+  summary: A load balancer type that runs your Envoy bootstrap configuration (or an xDS control plane) on managed, Nitro-isolated proxies in your VPC. AWS scales the proxies across at least two Availability Zones and patches Envoy and the OS. AWS says ALB and NLB remain the right choice for most standard load-balancing needs.
+  docs: https://docs.aws.amazon.com/elasticloadbalancing/latest/elbproxy/what-is.html
+  pricing: https://aws.amazon.com/elasticloadbalancing/pricing/
 - slug: network-load-balancer
   name: Network Load Balancer
   status: ga

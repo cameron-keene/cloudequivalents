@@ -817,10 +817,11 @@ rows:
     aws: [acm]
     azure: [key-vault-certificates]
   differences:
-    - Issuance. ACM issues free public certificates (Amazon-issued) for integrated services. Key Vault doesn't issue public certificates itself; it orders them from integrated CAs (DigiCert or GlobalSign, billed by the CA) or stores imported ones. App Service and Front Door can issue free managed certificates for custom domains.
-    - Deployment. ACM certificates attach directly to ELB, CloudFront, and API Gateway. Key Vault certificates are referenced by App Service, Application Gateway, and Front Door.
+    - Issuance. ACM issues public certificates at no additional charge for integrated services, and as of Nov 29, 2026, also for exportable public certificates and certificates issued through ACME. Key Vault doesn't issue public certificates itself; it orders them from integrated CAs (DigiCert or GlobalSign, billed by the CA) or stores imported ones. App Service and Front Door can issue free managed certificates for custom domains; the App Service managed certificate isn't exportable and doesn't support wildcards.
+    - Deployment. ACM certificates attach directly to ELB, CloudFront, and API Gateway, and exportable public certificates can be used on VMs or outside AWS. Key Vault certificates are referenced by App Service, Application Gateway, and Front Door.
+    - Organization-wide inventory. ACM Essentials and Pro plans (generally available Nov 29, 2026, and they require AWS Organizations) give the management account or a delegated administrator one inventory of certificates across accounts and Regions, with renew, revoke, delete, restore, and update without signing in to each account. Essentials covers ACM certificates (public, private, imported, and ACME-issued). Pro adds AWS Private CA authorities and the certificates they issue. We didn't find an organization-wide certificate inventory like ACM plans in Key Vault documentation.
   pricing:
-    aws: Public certificates for integrated services are free. Private certificates are billed through Private CA.
+    aws: Public certificates for integrated services, exportable public certificates, and ACME-issued certificates are at no additional charge. Per-account charges apply to export-certificate and ACME API calls above a monthly allowance. Private certificates are billed through Private CA. See the official ACM pricing page.
     azure: Key Vault charges for certificate operations and renewals. CA-issued certificates are billed by the CA. App Service and Front Door managed certificates are free.
   exams:
     aws: [SAA-C03, SCS-C03]
@@ -828,17 +829,24 @@ rows:
   related: [private-ca, key-management]
   sources:
     - https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+    - https://aws.amazon.com/about-aws/whats-new/2026/11/aws-certificate-manager-essentials-pro-plans/
+    - https://docs.aws.amazon.com/acm/latest/userguide/acm-plans.html
+    - https://aws.amazon.com/certificate-manager/pricing/
     - https://learn.microsoft.com/en-us/azure/key-vault/certificates/about-certificates
+    - https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate
   gcp:
     services:
     - certificate-manager
     match: direct
-    answer: AWS Certificate Manager maps to Certificate Manager, which provides Google-managed (including Let's Encrypt or Public CA) and self-managed certificates for Google Cloud load balancers.
+    answer: AWS Certificate Manager maps to Certificate Manager, which provides Google-managed (including Let's Encrypt or Public CA) and self-managed certificates. Public CA issues publicly trusted certificates over ACME, including for on-premises and cross-cloud workloads.
     differences:
-    - Certificates are used by load balancers; they aren't exported to VMs.
-    pricing: Billed monthly per certificate per project; the first 100 are free.
+    - Certificate Manager also deploys Google-managed certificates to Google Cloud load balancers. Public CA certificates themselves can be used outside Google Cloud, similar to ACM's exportable and ACME-issued public certificates.
+    - Public CA certificates are free, but Certificate Manager still bills for managed certificates beyond a free tier per project. See Certificate Manager pricing.
+    - We didn't find an organization-wide certificate inventory like ACM plans in Certificate Manager documentation.
+    pricing: Billed monthly per managed certificate per project, with a free tier; Public CA certificates are free. See the official Certificate Manager pricing page.
     sources:
     - https://docs.cloud.google.com/certificate-manager/docs/overview
+    - https://docs.cloud.google.com/certificate-manager/docs/public-ca
     - https://cloud.google.com/certificate-manager/pricing
 
 - id: private-ca
@@ -852,6 +860,7 @@ rows:
     azure: []
   differences:
     - AWS Private CA provides managed root and subordinate CAs, certificate revocation (CRL and OCSP), short-lived certificate mode, and integration with ACM, IAM Roles Anywhere, and EKS.
+    - ACM Pro (generally available Nov 29, 2026; requires AWS Organizations) adds AWS Private CA authorities and the certificates they issue to the organization-wide ACM inventory, so you can manage them from the management account or a delegated administrator. Essentials covers ACM-issued certificates only, not the CAs themselves.
   pricing:
     aws: Per CA per month (lower for short-lived mode) plus per certificate issued.
     azure: Not applicable.
@@ -861,6 +870,8 @@ rows:
   related: [tls-certificates, external-workload-federation]
   sources:
     - https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html
+    - https://docs.aws.amazon.com/acm/latest/userguide/acm-plans.html
+    - https://aws.amazon.com/about-aws/whats-new/2026/11/aws-certificate-manager-essentials-pro-plans/
     - https://learn.microsoft.com/en-us/azure/key-vault/certificates/how-to-integrate-certificate-authority
 
 # ───────────────────────── THREAT DETECTION & SECOPS ─────────────────────────

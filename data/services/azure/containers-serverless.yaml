@@ -150,6 +150,11 @@
   summary: API gateway, developer portal, and management plane (policies, products, subscriptions, versioning) for REST, SOAP, GraphQL, WebSocket, and gRPC APIs. Tiers are Consumption, Developer, Basic, Standard, Premium, and v2 tiers. The former AI Gateway tier is now the standalone Azure AI Gateway service.
   docs: https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts
   pricing: https://azure.microsoft.com/en-us/pricing/details/api-management/
+- slug: api-center
+  name: Azure API Center
+  status: ga
+  summary: Organization-wide API inventory and design-time governance, including registration, metadata, and linting. The developer portal for published APIs lives in Azure API Management, not in API Center.
+  docs: https://learn.microsoft.com/en-us/azure/api-center/overview
 - slug: ai-gateway
   name: Azure AI Gateway
   status: ga
