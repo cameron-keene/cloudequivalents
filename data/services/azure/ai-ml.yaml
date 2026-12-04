@@ -48,7 +48,7 @@
 - slug: content-safety
   name: Azure AI Content Safety
   status: ga
-  summary: Standalone text and image moderation APIs, Prompt Shields (jailbreak and indirect-attack detection), groundedness detection (preview), protected-material detection, custom categories (preview), and agent task-adherence detection.
+  summary: Standalone text and image moderation APIs, Prompt Shields (jailbreak and indirect-attack detection), protected-material detection, custom categories (preview), and agent task-adherence detection. Preview features retiring Apr 30, 2027 include Analyze Multimodal, rapid custom categories, connected and disconnected containers, the embedded SDK, and groundedness detection (in Content Safety and Azure OpenAI).
   docs: https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview
   pricing: https://azure.microsoft.com/en-us/pricing/details/content-safety/
 - slug: foundry-iq

@@ -45,7 +45,7 @@ rows:
   exams:
     aws: [SAA-C03, DOP-C02, SAP-C03]
     azure: [AZ-104, AZ-305, AI-200]
-  related: [kubernetes-automatic, kubernetes-versions, pod-identity, container-orchestrator]
+  related: [kubernetes-automatic, kubernetes-versions, pod-identity, container-orchestrator, kubernetes-admission-policy]
   sources:
     - https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
     - https://learn.microsoft.com/en-us/azure/aks/what-is-aks
@@ -253,10 +253,54 @@ rows:
     differences:
     - Config Sync is Google's own GitOps engine, not managed Argo CD.
     - Config Connector plays the role of AWS Controllers for Kubernetes (ACK).
+    - Config Controller also hosts Policy Controller, which is deprecated as of Nov 12, 2026, with end of support on Dec 31, 2027. See the Kubernetes admission policy comparison for the migration path.
     pricing: Config Sync is included with GKE; Config Controller is billed for the hosted cluster it runs on. See GKE pricing.
     sources:
     - https://docs.cloud.google.com/kubernetes-engine/config-sync/docs/overview
     - https://docs.cloud.google.com/kubernetes-engine/config-controller/docs/overview
+    - https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller
+
+- id: kubernetes-admission-policy
+  group: kubernetes
+  capability: Kubernetes admission policy
+  what_for: Block or audit Kubernetes API requests that violate cluster policy, before objects are persisted.
+  match: partial
+  answer: Amazon EKS has no first-party managed admission-policy engine. You use Kubernetes ValidatingAdmissionPolicy, which is built into the cluster, or you run open-source policy-as-code such as OPA/Gatekeeper or Kyverno yourself. Azure Policy for Kubernetes is a managed Gatekeeper v3 add-on. That is a closer match to GKE Policy Controller than anything AWS offers as a managed service.
+  providers:
+    aws: [eks]
+    azure: [azure-policy-kubernetes]
+  differences:
+    - Managed engine. Azure Policy for Kubernetes extends Gatekeeper v3 as a managed add-on on AKS and Arc-enabled clusters. Microsoft doesn't support installing a separate Gatekeeper instance alongside it. AWS's EKS best-practices guide points to open-source projects you run yourself, plus built-in Pod Security Admission.
+    - Built-in Kubernetes policy. ValidatingAdmissionPolicy is built into Kubernetes (stable since 1.30) and works the same way on EKS, AKS, and GKE. It is the portable option if you want one policy format across clouds.
+    - GKE Policy Controller, Google's managed OPA Gatekeeper, is deprecated as of Nov 12, 2026, with end of support on Dec 31, 2027. From Jan 31, 2027 you can't enable it in fleet host projects that don't already use it. GKE blocks upgrades to version 1.39 and later on clusters that still have it installed. Google's migration guide recommends ValidatingAdmissionPolicy, Pod Security Admission for Pod security bundles, or self-managed Gatekeeper, and warns against removing Policy Controller just to unblock an upgrade before policies have moved.
+  pricing:
+    aws: ValidatingAdmissionPolicy and Pod Security Admission are part of Kubernetes on EKS and have no separate service fee. You pay for any policy engine you install and operate yourself, plus the EKS cluster.
+    azure: See the official Azure Policy for Kubernetes documentation. The add-on runs on your cluster.
+  exams:
+    aws: [DOP-C02, SAA-C03]
+    azure: [AZ-104, AZ-305]
+  related: [managed-kubernetes, kubernetes-platform-addons]
+  sources:
+    - https://docs.aws.amazon.com/eks/latest/best-practices/pod-security.html
+    - https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/
+    - https://learn.microsoft.com/en-us/azure/governance/policy/concepts/policy-for-kubernetes
+    - https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller
+    - https://docs.cloud.google.com/kubernetes-engine/policy-controller/docs/overview
+  gcp:
+    services:
+    - policy-controller
+    - gke
+    match: partial
+    answer: EKS maps only partly to GKE here. GKE Policy Controller was the managed Gatekeeper option, but it is deprecated as of Nov 12, 2026. Google recommends Kubernetes ValidatingAdmissionPolicies (supported on GKE 1.30 and later), Pod Security Admission for Pod security bundles, or self-managed Gatekeeper.
+    differences:
+      - End of support for Policy Controller is Dec 31, 2027. GKE 1.39 and later do not support it, and upgrades to 1.39 are blocked while it is installed.
+      - ValidatingAdmissionPolicies are built into Kubernetes and, per Google's migration guide, are available on GKE 1.30 and later at no additional cost, with Cloud Customer Care support as part of GKE.
+      - Self-managed Gatekeeper remains an option for referential or Rego policies that ValidatingAdmissionPolicy can't express; Customer Care doesn't support open-source Gatekeeper.
+    pricing: ValidatingAdmissionPolicy and Pod Security Admission have no additional GKE charge. Policy Controller billing follows its existing GKE/fleet packaging until end of support. See official GKE documentation.
+    sources:
+    - https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller
+    - https://docs.cloud.google.com/kubernetes-engine/policy-controller/docs/overview
+    - https://docs.cloud.google.com/kubernetes-engine/docs/release-notes#November_23_2026
 
 - id: managed-openshift
   group: kubernetes
@@ -501,7 +545,8 @@ rows:
     - Hosting. Lambda has one service, with optional Managed Instances. Azure Functions runs on Flex Consumption (recommended serverless), Premium, Dedicated (App Service), Container Apps, or legacy Consumption. The Linux Consumption plan retires Sep 30, 2028.
     - Triggers and bindings. Lambda uses event source mappings and service integrations (200+ AWS services). Azure Functions uses triggers plus input and output bindings that read from and write to services declaratively.
     - Concurrency. A Lambda Event Function handles one request per environment by default. Flex Consumption has configurable per-instance concurrency.
-    - Limits. Lambda invocations run up to 15 minutes (up to 90 minutes for some invocations on Managed Instances). Azure timeouts depend on the plan, and Premium and Dedicated allow longer or unbounded runs.
+    - Limits. On-demand Lambda Event Function invocations run up to 30 minutes (announced Nov 19, 2026; the previous limit was 15 minutes). On Lambda Managed Instances, synchronous invocations also run up to 30 minutes, and asynchronous and event-source-mapping invocations (except Amazon MQ and DocumentDB) keep the 90-minute maximum. Azure timeouts depend on the plan, and Premium and Dedicated allow longer or unbounded runs.
+    - Java runtimes. Azure Functions support for Java 8, 11, and 17 ends Sep 1, 2027; apps keep running but without security updates or support, and Microsoft says to move to Java 25. On Lambda, Amazon Linux 2 Java runtimes are deprecated Jun 30, 2027, and the Amazon Linux 2023 runtimes for Java 8, 11, 17, 21, and 25 are deprecated Jun 30, 2029.
     - Naming. AWS now calls classic functions "Event Functions" to separate them from Web Functions and MicroVMs. The APIs are unchanged.
   pricing:
     aws: Per request plus GB-seconds of duration (x86 or Arm rates), with a monthly free tier. Provisioned concurrency and SnapStart are billed separately. Compute Savings Plans apply.
@@ -512,9 +557,16 @@ rows:
   related: [function-cold-start, function-http-endpoint, durable-workflows-code, web-app-functions]
   sources:
     - https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+    - https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html
+    - https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+    - https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-30-minute-ondemand-event-functions/
+    - https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html
     - https://learn.microsoft.com/en-us/azure/azure-functions/functions-overview
     - https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale
     - https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan
+    - https://azure.microsoft.com/updates?id=568586
+    - https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-java
+    - https://learn.microsoft.com/en-us/azure/azure-functions/supported-languages
   gcp:
     services:
     - cloud-run-functions
@@ -523,9 +575,11 @@ rows:
     differences:
     - Functions run as Cloud Run services, so one instance can handle multiple concurrent requests, unlike Lambda's one request per environment.
     - Event triggers come through Eventarc and Pub/Sub instead of Lambda event source mappings.
+    - Java 11 on Cloud Run functions is already decommissioned (decommission date Oct 31, 2025). Java 17 is scheduled for deprecation in October 2027; a decommission date has not been published. Java 21 and Java 25 are scheduled for deprecation in September 2031 and October 2031.
     pricing: Request-based billing (default) charges vCPU-seconds and GiB-seconds while instances handle requests, plus a per-request fee; instance-based billing charges for the whole instance lifetime. A monthly free tier applies.
     sources:
     - https://docs.cloud.google.com/run/docs/functions/comparison
+    - https://docs.cloud.google.com/run/docs/runtime-support
     - https://cloud.google.com/run/pricing
 
 - id: function-cold-start
@@ -1033,7 +1087,7 @@ rows:
     - API types. API Gateway offers REST APIs (usage plans, API keys, caching, request validation, private APIs), HTTP APIs (cheaper, simpler, JWT authorizers), and WebSocket APIs. As of Nov 17, 2026, REST APIs also have a native JWT authorizer, so you no longer need a Lambda authorizer for tokens from issuers other than Cognito. API Management handles REST, SOAP, GraphQL, WebSocket, and gRPC, and has a validate-jwt policy.
     - AI gateway. Azure AI Gateway is now a standalone generally available service (announced Nov 17, 2026) in front of models and MCP tools, with routing, failover, token budgets and quotas. It used to be the AI Gateway tier of API Management. Treat it as its own service, not only an API Management feature.
     - Tiers. API Gateway is pay-per-request with no tiers. API Management has Consumption (serverless), Developer (no SLA), Basic/Standard/Premium (classic), and Basic v2/Standard v2/Premium v2.
-    - Developer portal. Built into API Management. API Gateway has none built in (AWS offers an open-source portal).
+    - Developer portal. Built into API Management. API Gateway's API Portal (generally available Nov 23, 2026) can publish documentation portals for managed APIs, with Cognito access control. Existing API Gateway Portals remain separate resources, with no migration between the two at launch.
     - Self-hosted gateway. API Management can run gateways on-premises or in Kubernetes (Premium). API Gateway is cloud-only.
   pricing:
     aws: Per million API calls (REST priced higher than HTTP), WebSocket messages and connection minutes, optional cache per hour, and data transfer.
@@ -1041,11 +1095,13 @@ rows:
   exams:
     aws: [DVA-C03, SAA-C03]
     azure: [AZ-204, AZ-305]
-  related: [function-http-endpoint, graphql-realtime]
+  related: [function-http-endpoint, graphql-realtime, api-inventory-discovery]
   sources:
     - https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
     - https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-api-gateway-rest-authorizers-jwt/
     - https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html
+    - https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-api-gateway-announces-api-portal/
+    - https://docs.aws.amazon.com/apigateway/latest/developerguide/apiportal.html
     - https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts
     - https://learn.microsoft.com/en-us/azure/api-management/api-management-features
     - https://learn.microsoft.com/en-us/azure/api-management/validate-jwt-policy
@@ -1069,6 +1125,46 @@ rows:
     - https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee
     flags:
     - API Gateway's lack of WebSocket support is based on its documented backends and protocols, not an explicit statement.
+
+- id: api-inventory-discovery
+  group: apis-web
+  capability: API inventory and discovery
+  what_for: Find the APIs running behind gateways, load balancers, and CDNs, including ones nobody registered, and keep a catalog you can govern and document.
+  match: partial
+  answer: API Portal in API Gateway maps only partly to Azure API Center. API Center is the organization-wide API inventory and design-time governance tool (registration, metadata, linting). API Portal also discovers APIs from live traffic behind Application Load Balancer and CloudFront, not just the API gateway, and it can publish documentation portals. On Azure, those developer portals still live in API Management.
+  providers:
+    aws: [api-portal]
+    azure: [api-center]
+  differences:
+    - Discovery. API Portal builds a continuously updated inventory from AWS-side traffic logs and configuration records, with nothing to install. It covers API Gateway REST APIs (not HTTP or WebSocket APIs), plus APIs behind Application Load Balancer and CloudFront once they receive traffic. Azure API Center is a catalog you register APIs into; it is not a traffic-based discovery service for APIs behind Application Gateway or Front Door.
+    - Classification. Every API Portal discovery starts as a shadow API until you promote it to managed. Managed APIs can then be flagged as zombie (no traffic) or orphaned (no owner), and API Portal can optionally identify AI endpoints such as MCP servers, A2A servers, and LLM-backed APIs. API Center focuses on design-time inventory and governance of the APIs you register.
+    - Documentation portals. API Portal can publish managed APIs to internal or partner developers, with Cognito access control. Existing API Gateway Portals remain separate resources, with no migration between the two at launch. On Azure, the developer portal is part of API Management, not API Center.
+  pricing:
+    aws: A feature of Amazon API Gateway. See the official API Gateway pricing page.
+    azure: See the official Azure API Center documentation for current billing.
+  exams:
+    aws: [DVA-C03, SAA-C03]
+    azure: [AZ-204, AZ-305]
+  related: [api-gateway-managed]
+  sources:
+    - https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-api-gateway-announces-api-portal/
+    - https://docs.aws.amazon.com/apigateway/latest/developerguide/apiportal.html
+    - https://learn.microsoft.com/en-us/azure/api-center/overview
+  gcp:
+    services:
+    - apigee-api-hub
+    - shadow-api-discovery
+    match: partial
+    answer: API Portal maps partly to Apigee API hub for the catalog, plus Shadow API Discovery (preview) for finding undocumented APIs from load-balancer traffic.
+    differences:
+    - API hub is the system of record for known APIs. Shadow API Discovery runs observation jobs per project as part of the Advanced API Security add-on, compares observed traffic with APIs in API hub, and is in preview.
+    - Shadow API Discovery currently observes HTTP APIs on External and Internal Application Load Balancers, not Network Load Balancers or gRPC, and official docs say jobs incur costs based on monitored traffic.
+    - API Portal discovery is passive (no agents or log forwarding) and also covers CloudFront and API Gateway REST APIs, but it only sees AWS front doors.
+    pricing: API hub and Shadow API Discovery are billed as part of Apigee and the Advanced API Security add-on. See official Apigee pricing.
+    sources:
+    - https://docs.cloud.google.com/apigee/docs/apihub/what-is-api-hub
+    - https://docs.cloud.google.com/apigee/docs/api-observation/shadow-api-discovery
+    - https://cloud.google.com/apigee/pricing
 
 - id: graphql-realtime
   group: apis-web

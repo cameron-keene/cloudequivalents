@@ -39,6 +39,11 @@
   summary: Evaluates and enforces rules on Azure resources (deny, audit, modify, deployIfNotExists), grouped into initiatives and assigned at any scope, with compliance reporting and remediation.
   docs: https://learn.microsoft.com/en-us/azure/governance/policy/overview
   pricing: https://learn.microsoft.com/en-us/azure/governance/policy/overview
+- slug: azure-policy-kubernetes
+  name: Azure Policy for Kubernetes
+  status: ga
+  summary: A managed add-on that extends Gatekeeper v3 to enforce Azure Policy on AKS and Arc-enabled Kubernetes clusters. Microsoft doesn't support installing a separate Gatekeeper instance alongside the add-on.
+  docs: https://learn.microsoft.com/en-us/azure/governance/policy/concepts/policy-for-kubernetes
 - slug: azure-landing-zones
   name: Azure landing zones (Cloud Adoption Framework)
   status: ga

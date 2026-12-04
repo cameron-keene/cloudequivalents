@@ -1,5 +1,9 @@
 # Public "What changed" log, rendered at /changes/ and /changes/feed.xml (newest first is not required; the build sorts by date).
 # Each entry: date (YYYY-MM-DD), title, summary, optional links (site paths or https URLs) and commit (short git hash).
+- date: '2026-11-30'
+  title: Mapping updates from late November launches
+  summary: Updated AWS WAF for the Feb 1, 2027 per-resource pricing model and new API Security and AI Security rule groups; ACM for free exportable and ACME public certificates plus Essentials and Pro plans; S3 Intelligent-Tiering as a bucket default; API Gateway's built-in documentation portals; Lambda's 30-minute on-demand Event Function timeout; Azure Functions Java 8/11/17 support ending Sep 1, 2027; Azure AI Content Safety preview retirements including groundedness detection on Apr 30, 2027; Azure Firewall wildcard FQDNs; and GKE Policy Controller deprecation. Added comparisons for API inventory and discovery, managed Envoy proxies, and Kubernetes admission policy.
+  links: ['/changes/']
 - date: '2026-11-23'
   title: Mapping updates from November launches
   summary: Updated mappings for HorizonDB GA, Front Door edge actions GA, Cloud SQL MySQL blue/green, AWS assistant and AWS Quick renames, Secrets Manager cross-account replication, DataSync OIDC, Security Hub Google Cloud coverage, vaulted Cosmos DB backups, incremental DynamoDB backups, Azure Spot plus, CloudFront Functions network calls, API Gateway REST JWT authorizers, and Azure AI Gateway as a standalone service. Added comparisons for spend caps, local emulators, and managed cloud-to-cloud interconnects, plus the self-managed VMware solution on Google Cloud. Retired the SAP-C02 exam in favor of SAP-C03, added DVA-C03, and fixed a broken Lookout for Equipment docs link.

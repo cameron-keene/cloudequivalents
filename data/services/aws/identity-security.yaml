@@ -108,7 +108,7 @@
 - slug: acm
   name: AWS Certificate Manager (ACM)
   status: ga
-  summary: Issues, deploys, and auto-renews public and private TLS certificates for integrated services such as ELB, CloudFront, and API Gateway.
+  summary: Issues, deploys, and auto-renews public and private TLS certificates for integrated services such as ELB, CloudFront, and API Gateway. Public certificates, including exportable and ACME-issued ones, are at no additional charge. Essentials and Pro plans add an organization-wide certificate inventory.
   docs: https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
   pricing: https://aws.amazon.com/certificate-manager/pricing/
 - slug: private-ca

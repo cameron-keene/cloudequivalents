@@ -40,8 +40,14 @@
 - slug: config-controller
   name: Config Controller (Config Connector)
   status: ga
-  summary: Hosted Config Connector, Config Sync, and Policy Controller for managing Google Cloud resources as Kubernetes objects.
+  summary: Hosted Config Connector, Config Sync, and Policy Controller for managing Google Cloud resources as Kubernetes objects. Policy Controller is deprecated as of Nov 12, 2026, with end of support on Dec 31, 2027; GKE 1.39 and later do not support it.
   docs: https://docs.cloud.google.com/kubernetes-engine/config-controller/docs/overview
+- slug: policy-controller
+  name: GKE Policy Controller
+  status: deprecated
+  status_note: Deprecated as of Nov 12, 2026. End of support Dec 31, 2027. You can't enable it in new fleet host projects after Jan 31, 2027. GKE blocks upgrades to version 1.39 and later while it is installed.
+  summary: Google's managed OPA Gatekeeper for GKE and fleets. Google recommends migrating to Kubernetes ValidatingAdmissionPolicies, Pod Security Admission, or self-managed Gatekeeper.
+  docs: https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller
 - slug: cloud-service-mesh
   name: Cloud Service Mesh
   status: ga
@@ -121,6 +127,19 @@
   status: ga
   summary: Full API management platform with policies, developer portal, analytics, and monetization.
   docs: https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee
+  pricing: https://cloud.google.com/apigee/pricing
+- slug: apigee-api-hub
+  name: Apigee API hub
+  status: ga
+  summary: Central API catalog and design-time inventory in Apigee, used as the system of record for known APIs and as the place to review Shadow API Discovery observations.
+  docs: https://docs.cloud.google.com/apigee/docs/apihub/what-is-api-hub
+  pricing: https://cloud.google.com/apigee/pricing
+- slug: shadow-api-discovery
+  name: Apigee Shadow API Discovery
+  status: preview
+  status_note: Preview. Part of the Advanced API Security add-on. Observation jobs incur costs based on monitored traffic.
+  summary: Finds undocumented (shadow) HTTP APIs by observing traffic on External and Internal Application Load Balancers in a Google Cloud project and comparing it with APIs cataloged in API hub.
+  docs: https://docs.cloud.google.com/apigee/docs/api-observation/shadow-api-discovery
   pricing: https://cloud.google.com/apigee/pricing
 - slug: firebase-sql-connect
   name: Firebase SQL Connect (formerly Data Connect)

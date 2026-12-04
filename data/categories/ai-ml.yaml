@@ -633,7 +633,7 @@ rows:
     - Content categories differ. Bedrock filters Hate, Insults, Sexual, Violence, Misconduct, and Prompt Attack. Azure classifies Hate, Sexual, Self-harm, and Violence by severity, with Prompt Shields for jailbreak and indirect attacks.
     - Only on Bedrock, Automated Reasoning checks (logic-rule validation of responses), plus denied topics and word filters (Azure uses blocklists and custom categories).
     - Only on Azure, protected-material detection (known text and code) and task-adherence detection for agent tool use. Guardrails can also run at tool-call and tool-response intervention points for agents (preview).
-    - Hallucination checks are on both sides. Bedrock has contextual grounding checks, and Azure has groundedness detection (preview).
+    - Hallucination checks. Bedrock has contextual grounding checks. Azure's groundedness detection (preview), in Content Safety and Azure OpenAI, retires on Apr 30, 2027. Review Microsoft's migration guidance before that date.
     - Turning output filtering off on Azure-sold models requires Microsoft approval (Limited Access, modified guardrails).
     - Bedrock offers cross-account enforcement of guardrails and Classic vs Standard safeguard tiers.
   pricing:
@@ -644,12 +644,15 @@ rows:
     azure: [AI-901, AI-103]
   faq:
     - q: Does Azure have an equivalent to the Bedrock ApplyGuardrail API?
-      a: Yes. Azure AI Content Safety exposes text and image moderation, Prompt Shields, groundedness, and protected-material detection as standalone APIs you can call on any content.
+      a: Yes. Azure AI Content Safety exposes text and image moderation, Prompt Shields, and protected-material detection as standalone APIs you can call on any content. Groundedness detection (preview) is also a standalone API today, but it retires on Apr 30, 2027.
   related: [content-moderation, pii-detection, genai-evaluation, agent-identity-governance]
   sources:
     - https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html
+    - https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html
     - https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview
     - https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview
+    - https://learn.microsoft.com/en-us/azure/ai-services/content-safety/whats-new
+    - https://azure.microsoft.com/updates?id=577474
   flags:
     - "\"Word filters free\" reflects Bedrock pricing-page structure. Confirm current pricing."
   gcp:
@@ -1784,6 +1787,7 @@ rows:
   differences:
     - Rekognition Batch Image Content Moderation entered maintenance on Mar 31, 2026. Real-time moderation APIs are unaffected.
     - Azure Content Safety returns multi-severity scores for hate, sexual, violence, and self-harm, and supports custom categories (preview) and blocklists. The old Azure Content Moderator is retired.
+    - Selected Azure AI Content Safety preview features retire on Apr 30, 2027: Analyze Multimodal, rapid custom categories (text and image), connected and disconnected Content Safety containers, the embedded Content Safety SDK, and groundedness detection in Content Safety and Azure OpenAI. See the official retirement notice and the Content Safety what's-new page for migration guidance.
   pricing:
     aws: Per image (Rekognition) or per text unit (Comprehend).
     azure: Per image and per text record, with a free tier.
@@ -1795,6 +1799,8 @@ rows:
     - https://docs.aws.amazon.com/rekognition/latest/dg/what-is.html
     - https://docs.aws.amazon.com/comprehend/latest/dg/trust-safety.html
     - https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview
+    - https://learn.microsoft.com/en-us/azure/ai-services/content-safety/whats-new
+    - https://azure.microsoft.com/updates?id=577474
     - https://learn.microsoft.com/en-us/azure/ai-services/what-are-ai-services
   gcp:
     services:
