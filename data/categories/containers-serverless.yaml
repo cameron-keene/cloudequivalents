@@ -546,7 +546,7 @@ rows:
     - Triggers and bindings. Lambda uses event source mappings and service integrations (200+ AWS services). Azure Functions uses triggers plus input and output bindings that read from and write to services declaratively.
     - Concurrency. A Lambda Event Function handles one request per environment by default. Flex Consumption has configurable per-instance concurrency.
     - Limits. On-demand Lambda Event Function invocations run up to 30 minutes (announced Nov 19, 2026; the previous limit was 15 minutes). On Lambda Managed Instances, synchronous invocations also run up to 30 minutes, and asynchronous and event-source-mapping invocations (except Amazon MQ and DocumentDB) keep the 90-minute maximum. Azure timeouts depend on the plan, and Premium and Dedicated allow longer or unbounded runs.
-    - Java runtimes. Azure Functions support for Java 8, 11, and 17 ends Sep 1, 2027; apps keep running but without security updates or support, and Microsoft says to move to Java 25. On Lambda, Amazon Linux 2 Java runtimes are deprecated Jun 30, 2027, and the Amazon Linux 2023 runtimes for Java 8, 11, 17, 21, and 25 are supported until Jun 30, 2029.
+    - Java runtimes. Azure Functions support for Java 8, 11, and 17 ends Sep 1, 2027; apps keep running but without security updates or support, and Microsoft says to move to Java 25. On Lambda, Amazon Linux 2 Java runtimes are deprecated Jun 30, 2027, and the Amazon Linux 2023 runtimes for Java 8, 11, 17, 21, and 25 are deprecated Jun 30, 2029.
     - Naming. AWS now calls classic functions "Event Functions" to separate them from Web Functions and MicroVMs. The APIs are unchanged.
   pricing:
     aws: Per request plus GB-seconds of duration (x86 or Arm rates), with a monthly free tier. Provisioned concurrency and SnapStart are billed separately. Compute Savings Plans apply.
@@ -566,6 +566,7 @@ rows:
     - https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan
     - https://azure.microsoft.com/updates?id=568586
     - https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-java
+    - https://learn.microsoft.com/en-us/azure/azure-functions/supported-languages
   gcp:
     services:
     - cloud-run-functions
@@ -574,7 +575,7 @@ rows:
     differences:
     - Functions run as Cloud Run services, so one instance can handle multiple concurrent requests, unlike Lambda's one request per environment.
     - Event triggers come through Eventarc and Pub/Sub instead of Lambda event source mappings.
-    - Java 11 on Cloud Run functions is already decommissioned, and Java 17 is deprecated with a planned end in October 2027. Java 21 and 25 are supported further out. See Cloud Run runtime support.
+    - Java 11 on Cloud Run functions is already decommissioned (decommission date Oct 31, 2025). Java 17 is scheduled for deprecation in October 2027; a decommission date has not been published. Java 21 and Java 25 are scheduled for deprecation in September 2031 and October 2031.
     pricing: Request-based billing (default) charges vCPU-seconds and GiB-seconds while instances handle requests, plus a per-request fee; instance-based billing charges for the whole instance lifetime. A monthly free tier applies.
     sources:
     - https://docs.cloud.google.com/run/docs/functions/comparison

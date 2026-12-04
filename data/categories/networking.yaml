@@ -447,7 +447,7 @@ rows:
     azure: [azure-firewall]
   differences:
     - Rules. Network Firewall uses stateless rules plus Suricata-compatible stateful rules (and AWS-managed threat signatures). Azure Firewall uses network, application (FQDN), and DNAT rule collections in a firewall policy, with IDPS and TLS inspection in the Premium tier.
-    - Wildcard FQDNs. Azure Firewall network rules accept wildcard FQDNs such as *.contoso.com for any TCP or UDP protocol (generally available Nov 23, 2026). That requires the firewall's DNS proxy, and Microsoft's documentation currently lists support in West Central US, East Asia, and UK South. Network Firewall domain lists support .example.com wildcards but inspect only the HTTP Host header and TLS SNI.
+    - Wildcard FQDNs. Azure Firewall network rules accept wildcard FQDNs such as *.contoso.com for any TCP or UDP protocol (generally available Nov 23, 2026). That requires the firewall's DNS proxy, and Microsoft's documentation currently lists support in West Central US, East Asia, and UK South. Network Firewall domain lists support .example.com wildcards. By default they inspect the HTTP Host header and TLS SNI; you can also match on the domain a destination IP was resolved for (AWS_ROUTE_53_RESOLVED_DOMAIN), which applies at the IP layer across protocols.
     - Deployment. Network Firewall places endpoints in a subnet in each AZ, and you route traffic through them. Azure Firewall is deployed in a hub virtual network (or a secured Virtual WAN hub), with UDRs sending spoke traffic to it.
     - Tiers. Azure Firewall comes in Basic (up to 250 Mbps), Standard, and Premium. Network Firewall has a single tier with optional features.
   pricing:
