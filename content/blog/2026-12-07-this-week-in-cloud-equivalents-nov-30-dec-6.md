@@ -1,12 +1,14 @@
 ---
 title: "This week in cloud equivalents: Nov 30 – Dec 6, 2026"
 date: 2026-12-07
-description: "AWS, Microsoft and Google respond to the NSA's post-quantum advisory, MySQL 8.0 support deadlines on three clouds, IPv6 for Azure Storage, and 5,000-node GKE."
+description: "AWS and Google respond to the NSA's post-quantum advisory, MySQL 8.0 support deadlines on three clouds, IPv6 for Azure Storage, and self-service 5,000-node GKE."
 tags: [weekly, aws, azure, gcp, certification]
 compares: [key-management, managed-mysql, object-storage, managed-kubernetes, vulnerability-scanning, threat-detection, global-database, global-network]
 sources:
   - title: "NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems (NSA, Dec 2, 2026)"
     url: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
+  - title: "Joint statement on transition to post-quantum cryptography (Anthropic, Dec 2, 2026)"
+    url: https://www.anthropic.com/news/joint-statement-post-quantum-cryptography
   - title: "Accelerating the adoption of post-quantum cryptography (AWS Security Blog, Dec 2, 2026)"
     url: https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/
   - title: "Moving to post-quantum cryptography: How enterprises can prepare now (Google Cloud Blog, Dec 4, 2026)"
@@ -19,14 +21,14 @@ sources:
     url: https://aws.amazon.com/blogs/security/ml-kem-post-quantum-tls-now-supported-in-aws-kms-acm-and-secrets-manager/
   - title: "Key types, algorithms, and operations (Azure Key Vault Managed HSM, Microsoft Learn)"
     url: https://learn.microsoft.com/en-us/azure/key-vault/managed-hsm/about-keys-details
+  - title: "AkpAlgorithm struct, Azure.Security.KeyVault.Keys 4.11.0-beta.6 (Azure SDK for .NET, Microsoft Learn)"
+    url: https://learn.microsoft.com/en-us/dotnet/api/azure.security.keyvault.keys.akpalgorithm?view=azure-dotnet-preview
   - title: "CryptoKeyVersionAlgorithm (Cloud KMS reference)"
     url: https://docs.cloud.google.com/kms/docs/reference/rest/v1/CryptoKeyVersionAlgorithm
   - title: "Generally Available: Major Version Upgrade Validation for 8.0 to 8.4 – Azure Database for MySQL (Azure Updates, Nov 30, 2026)"
     url: https://azure.microsoft.com/updates?id=582067
   - title: "Version support policy - Azure Database for MySQL (Microsoft Learn)"
     url: https://learn.microsoft.com/en-us/azure/mysql/concepts-version-policy
-  - title: "Announcing Extended Support for Azure Database for MySQL (Microsoft Community Hub)"
-    url: https://techcommunity.microsoft.com/blog/adformysql/announcing-extended-support-for-azure-database-for-mysql/4442924
   - title: "Major Version Upgrade - Azure Database for MySQL (Microsoft Learn)"
     url: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/how-to-upgrade
   - title: "MySQL on Amazon RDS versions (Amazon RDS User Guide)"
@@ -49,6 +51,8 @@ sources:
     url: https://docs.cloud.google.com/vpc/docs/ipv6-support
   - title: "Announcing GKE self-service scaling to 5,000 nodes, in five minutes or less (Google Cloud Blog, Dec 3, 2026)"
     url: https://cloud.google.com/blog/products/containers-kubernetes/fast-self-service-gke-scaling-to-5000-nodes/
+  - title: "GKE quotas and limits (GKE documentation)"
+    url: https://docs.cloud.google.com/kubernetes-engine/quotas
   - title: "AKS service quotas and limits (Microsoft Learn)"
     url: https://learn.microsoft.com/en-us/azure/aks/quotas-skus-regions
   - title: "EKS Scalability best practices (Amazon EKS Best Practices Guide)"
@@ -87,29 +91,29 @@ sources:
     url: https://aws.amazon.com/blogs/training-and-certification/register-now-updated-developer-associate-and-solutions-architect-professional-exams/
 ---
 
-re:Invent week is over, and we covered the big AWS launches day by day: [EBS Adaptive Volumes and multi-AZ volumes](/blog/reinvent-2026-day-1-ebs-adaptive-volumes-multi-az/), [IAM identities for agents and Bedrock spend limits](/blog/reinvent-2026-day-2-agent-identity-ai-spend-limits/), [Aurora database branches and the Ops Agent rename](/blog/reinvent-2026-day-3-aurora-branches-ops-agent/), and [Megaport last-mile links and AWS Credential Daemon](/blog/reinvent-2026-day-5-megaport-last-mile-credential-daemon/). This post covers the rest of the week across all three clouds. The NSA's post-quantum advisory got a response from all three providers, MySQL 8.0 is hitting paid extended support on three different schedules, Azure Storage now has IPv6 endpoints, GKE can scale to 5,000 nodes without a support ticket, and AWS released a supply chain capability we didn't get to during the conference.
+re:Invent week is over, and our conference posts covered the big AWS launches: [EBS Adaptive Volumes and multi-AZ volumes](/blog/reinvent-2026-day-1-ebs-adaptive-volumes-multi-az/), [IAM identities for agents and Bedrock spend limits](/blog/reinvent-2026-day-2-agent-identity-ai-spend-limits/), [Aurora database branches and the Ops Agent rename](/blog/reinvent-2026-day-3-aurora-branches-ops-agent/), and [Megaport last-mile links and AWS Credential Daemon](/blog/reinvent-2026-day-5-megaport-last-mile-credential-daemon/). This post covers the rest of the week across all three clouds. AWS and Google responded to the NSA's post-quantum advisory (Microsoft's existing plan already targets 2029), MySQL 8.0 is hitting paid extended support on three different schedules, Azure Storage now has IPv6 endpoints, GKE clusters can now reach 5,000 nodes without a support ticket, and AWS released a supply chain capability we didn't get to during the conference.
 
-## Post-quantum cryptography: one advisory, three cloud responses
+## Post-quantum cryptography: one advisory, and where each cloud stands
 
-On Dec 2 the [NSA advised](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) owners and vendors of National Security Systems to "immediately accelerate" their move to post-quantum cryptography (PQC). It said frontier AI companies had privately disclosed discoveries that affect some cryptographic systems in use today. The first steps it lists apply to most teams: inventory your cryptographic dependencies, assess the risk, and build in cryptographic agility.
+On Dec 2 the [NSA advised](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) owners, operators and vendors of National Security Systems to "immediately accelerate" their move to post-quantum cryptography (PQC). It said frontier AI companies had disclosed recent discoveries to the U.S. government that affect the security of some cryptographic systems in use today. The three steps it lists apply to most teams: inventory your cryptographic dependencies, assess the risk, then triage and implement. Separately, it also asks that systems support cryptographic agility.
 
-AWS and Google published responses the same week:
+The same day, Amazon, Google and Microsoft were among nine companies that signed a [joint statement](https://www.anthropic.com/news/joint-statement-post-quantum-cryptography) supporting the U.S. government's PQC guidance. AWS and Google also published their own responses that week:
 
 - **AWS** said in a [Security Blog post](https://aws.amazon.com/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/) that Amazon joined other technology companies in backing the guidance. It also said it has already moved a significant majority of its API endpoints to support PQC and is speeding up the rest. The post gives no completion date.
 - **Google Cloud's** CISO [wrote](https://cloud.google.com/blog/products/identity-security/moving-to-post-quantum-cryptography-how-enterprises-can-prepare-now/) that Google moved its PQC migration target up to 2029 earlier this year. It listed what customers can use now: post-quantum protection in transit for `*.googleapis.com` and Google Cloud load balancers, a Cloud KMS PQC insights dashboard for taking inventory of asymmetric keys, and quantum-safe key import into Cloud KMS. It recommends TLS 1.3 with the hybrid `X25519MLKEM768` key exchange for clients.
-- **Microsoft** set its own target in June: its [Quantum Safe Program](https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/) aims to move Microsoft products and services to PQC by 2029, starting with TLS 1.3 as the baseline for hybrid and post-quantum key exchange.
+- **Microsoft**'s plan predates the advisory. In a [June post](https://www.microsoft.com/en-us/security/blog/2026/06/30/microsoft-advances-quantum-safe-security-as-the-risk-timeline-shifts/), it said its Quantum Safe Program aims to move Microsoft products and services to PQC by 2029, starting with TLS 1.3 as the baseline for hybrid and post-quantum key exchange.
 
 The biggest gap between the three is in the managed key services, which matters if you're moving signing workloads between clouds:
 
 | | AWS | Azure | Google Cloud |
 |---|---|---|---|
-| Post-quantum signing keys | AWS KMS has [ML-DSA key specs](https://docs.aws.amazon.com/kms/latest/developerguide/pqkeys.html) (ML_DSA_44, 65 and 87) in FIPS 140-3 Level 3 HSMs | Key Vault Managed HSM [lists RSA, elliptic curve and AES keys](https://learn.microsoft.com/en-us/azure/key-vault/managed-hsm/about-keys-details), with no ML-DSA | Cloud KMS has [ML-DSA and SLH-DSA](https://docs.cloud.google.com/kms/docs/reference/rest/v1/CryptoKeyVersionAlgorithm) signing algorithms |
-| Hybrid post-quantum TLS to the provider's endpoints | KMS, ACM and Secrets Manager endpoints [since April 2025](https://aws.amazon.com/blogs/security/ml-kem-post-quantum-tls-now-supported-in-aws-kms-acm-and-secrets-manager/), and AWS says a significant majority of its API endpoints now | Microsoft's plan puts TLS 1.3 by default on critical endpoints first, as the baseline for hybrid key exchange | `*.googleapis.com` and Google Cloud load balancers |
+| Post-quantum signing keys | AWS KMS has [ML-DSA key specs](https://docs.aws.amazon.com/kms/latest/developerguide/pqkeys.html) (ML_DSA_44, 65 and 87) in FIPS 140-3 Level 3 HSMs | Preview only: the preview Key Vault API (2026-05-01-preview) and the beta .NET SDK ([4.11.0-beta.6](https://learn.microsoft.com/en-us/dotnet/api/azure.security.keyvault.keys.akpalgorithm?view=azure-dotnet-preview)) add ML-DSA-44, 65 and 87 keys. The [key type docs](https://learn.microsoft.com/en-us/azure/key-vault/managed-hsm/about-keys-details) don't list it yet | Cloud KMS has [ML-DSA and SLH-DSA](https://docs.cloud.google.com/kms/docs/reference/rest/v1/CryptoKeyVersionAlgorithm) signing algorithms |
+| Hybrid post-quantum TLS to the provider's endpoints | KMS, ACM and Secrets Manager endpoints [since April 2025](https://aws.amazon.com/blogs/security/ml-kem-post-quantum-tls-now-supported-in-aws-kms-acm-and-secrets-manager/), and AWS says a significant majority of its API endpoints now | The sources we cite show no hybrid post-quantum TLS on Azure endpoints today. Microsoft's plan targets TLS 1.3 by default first | `*.googleapis.com` and Google Cloud load balancers |
 | Stated target | Accelerating, no public date in this week's post | 2029 for products and services | 2029 |
 
 Cloud KMS also offers ML-KEM-768, ML-KEM-1024 and the X-Wing hybrid as key encapsulation algorithms. The Managed HSM docs point out that 256-bit AES keys are already quantum-resistant under CNSA 2.0.
 
-What this means: if you sign artifacts or tokens with ML-DSA keys in AWS KMS or Cloud KMS today, Azure Key Vault doesn't document a managed equivalent yet. A migration to Azure would mean keeping the signing key on the original cloud or using a classical algorithm on Azure until Microsoft adds one. All three providers agree on where to start: TLS 1.3 with hybrid key exchange, and an inventory of where you use RSA and elliptic curve keys. Key service side-by-sides: [AWS KMS vs Azure Key Vault](/compare/aws-kms-vs-azure-key-vault/) and [AWS KMS vs Cloud KMS](/compare/aws-kms-vs-gcp-cloud-kms/).
+What this means: if you sign artifacts or tokens with ML-DSA keys in AWS KMS or Cloud KMS today, Azure Key Vault's equivalent is still a preview API and a beta SDK, not a generally available feature. A migration to Azure that depends on ML-DSA should treat it as preview until Microsoft announces general availability and adds it to the main Key Vault docs. All three providers agree on where to start: TLS 1.3 with hybrid key exchange, and an inventory of where you use RSA and elliptic curve keys. Key service side-by-sides: [AWS KMS vs Azure Key Vault](/compare/aws-kms-vs-azure-key-vault/) and [AWS KMS vs Cloud KMS](/compare/aws-kms-vs-gcp-cloud-kms/).
 
 ## MySQL 8.0: three clouds, three deadlines for paid support
 
@@ -124,7 +128,7 @@ The MySQL community retired 8.0 on April 30, 2026, but each cloud starts chargin
 
 Sources: [RDS for MySQL versions](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Concepts.VersionMgmt.html), [RDS Extended Support](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support.html), [Azure Database for MySQL version policy](https://learn.microsoft.com/en-us/azure/mysql/concepts-version-policy), [Cloud SQL database versions](https://docs.cloud.google.com/sql/docs/db-versions), [Cloud SQL extended support](https://docs.cloud.google.com/sql/docs/extended-support).
 
-All three bill extended support on top of the normal instance charges. Azure [bills it per vCore-hour](https://techcommunity.microsoft.com/blog/adformysql/announcing-extended-support-for-azure-database-for-mysql/4442924). Check each provider's pricing page for the rates.
+All three bill extended support on top of the normal instance charges. Azure's [version policy FAQ](https://learn.microsoft.com/en-us/azure/mysql/concepts-version-policy) says it's billed per vCore per hour, so read replicas and high-availability servers add to the bill. Check each provider's pricing page for the rates.
 
 What this means: RDS for MySQL 8.0 instances that are still enrolled have been billed for Extended Support since Aug 1. Cloud SQL starts charging on Jan 1, and Azure a month later. If you run MySQL on more than one cloud, plan one 8.4 upgrade project for all of them and don't count on Azure's later date. Azure's [upgrade guide](https://learn.microsoft.com/en-us/azure/mysql/flexible-server/how-to-upgrade) also warns that a major version upgrade can't be undone, and suggests testing on a promoted read replica first. Side-by-sides: [RDS for MySQL vs Azure Database for MySQL](/compare/aws-rds-mysql-vs-azure-database-for-mysql/) and [RDS for MySQL vs Cloud SQL for MySQL](/compare/aws-rds-mysql-vs-gcp-cloud-sql-mysql/).
 
@@ -132,7 +136,7 @@ What this means: RDS for MySQL 8.0 instances that are still enrolled have been b
 
 On Nov 30 [Azure Storage added IPv6 support](https://azure.microsoft.com/updates?id=582247) in public preview in all public regions. According to the [docs](https://learn.microsoft.com/en-us/azure/storage/common/storage-ipv6-endpoints), you register the subscription for the preview and then set `publishIpv6Endpoint` on a storage account. Azure then publishes a second set of endpoints with an `-ipv6` suffix on the account name, such as `myaccount-ipv6.blob.core.windows.net`. The existing IPv4 endpoints don't change. It covers Blob, Files, Table and Queue through the REST APIs and SDKs. There's no charge to enable it; normal transaction charges apply.
 
-The preview has several limits that matter for planning. It works only on general-purpose v2 accounts. It doesn't cover Files over SMB or NFS, or Blob over NFS 3.0 or SFTP. Service endpoints don't support IPv6, so if a storage account has a virtual network rule, IPv6 clients can't reach the IPv6 endpoint. IPv6 traffic must use Microsoft network routing.
+The preview has several limits that matter for planning. It works only on general-purpose v2 accounts. It doesn't cover Files over SMB or NFS, or Blob over NFS 3.0 or SFTP. IPv6 doesn't work with service endpoints yet, so a virtual network rule on the account blocks IPv6 clients from its IPv6 endpoint. IPv6 traffic must use Microsoft network routing.
 
 The other clouds handle this differently:
 
@@ -147,10 +151,11 @@ Google [announced on Dec 3](https://cloud.google.com/blog/products/containers-ku
 
 The other two clouds handle large clusters differently:
 
+- **GKE** itself goes further than 5,000. Its [quotas page](https://docs.cloud.google.com/kubernetes-engine/quotas) lists up to 65,000 nodes for Standard clusters, but larger targets have extra infrastructure requirements and might need Cloud Customer Care. So 5,000 is the new self-service level, and bigger clusters still involve Google.
 - **AKS** documents a [limit of 5,000 nodes per cluster](https://learn.microsoft.com/en-us/azure/aks/quotas-skus-regions) across all node pools with Virtual Machine Scale Sets and the Standard load balancer. Clusters on the Free tier are recommended for 10 nodes or fewer.
 - **EKS**'s [scalability guide](https://docs.aws.amazon.com/eks/latest/best-practices/scalability.html) asks you to contact AWS before going past 1,000 nodes or 50,000 pods in one cluster. EKS supports up to 100,000 nodes in a cluster if you're selected for onboarding.
 
-What this means: GKE now reaches the same 5,000-node figure that AKS documents as its limit, without a ticket. On EKS you can go much larger, but only with AWS involved. If you're moving a big batch or HPC cluster from EKS to GKE or AKS, 5,000 nodes per cluster is the number to design around. Side-by-sides: [EKS vs AKS](/compare/aws-eks-vs-azure-aks/) and [EKS vs GKE](/compare/aws-eks-vs-gcp-gke/).
+What this means: GKE's no-ticket level now matches the 5,000-node limit AKS documents. On both GKE and EKS you can go much larger, but only with the provider involved. If you're moving a big batch or HPC cluster from EKS to AKS, 5,000 nodes per cluster is the number to design around. On GKE, plan for 5,000 if you want self-service, or talk to Google early if you need more. Side-by-sides: [EKS vs AKS](/compare/aws-eks-vs-azure-aks/) and [EKS vs GKE](/compare/aws-eks-vs-gcp-gke/).
 
 ## AWS Continuum blocks malicious packages and finds agents on other clouds
 
@@ -168,7 +173,7 @@ What this means: on Google Cloud, the usual approach is to install only from a c
 
 ## Managed OpenTelemetry collection, three ways
 
-On Dec 3 [Azure Monitor pipeline added managed, at-scale OpenTelemetry collection](https://azure.microsoft.com/updates?id=582683) in public preview. It accepts OTel logs, metrics and traces. Logs and traces go to OTel tables in a Log Analytics workspace, and metrics go to an Azure Monitor workspace. It can filter and aggregate logs before ingestion, and it keeps data on local storage during network outages. Microsoft manages the collection path, but the [pipeline itself runs](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/pipeline-overview) on an Azure Arc-enabled Kubernetes cluster that you maintain, in your datacenter, at the edge or on another cloud. It can also run on a Linux VM in Azure or on an Arc-enabled Linux server (preview).
+On Dec 3 [Azure Monitor pipeline added managed, at-scale OpenTelemetry collection](https://azure.microsoft.com/updates?id=582683) in public preview. It accepts OTel logs, metrics and traces. Metrics land in an Azure Monitor workspace, while logs and traces are stored in OTel-format tables in Log Analytics. It can filter and aggregate logs before ingestion, and it keeps data on local storage during network outages. Microsoft manages the collection path, but the [pipeline itself runs](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/pipeline-overview) on an Azure Arc-enabled Kubernetes cluster that you maintain, in your datacenter, at the edge or on another cloud. It can also run on a Linux VM in Azure or on an Arc-enabled Linux server (preview).
 
 On AWS, the [recommended path](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/GettingSetup.html) for new telemetry is the OpenTelemetry SDK, then a Collector (or the CloudWatch agent), then CloudWatch's OTLP endpoints. On GKE, [Managed OpenTelemetry for GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/managed-otel-gke) collects OTLP without you running a collector, and Google points you to its own build of the Collector when you need filtering at the collector. All three now accept OTLP, so your instrumentation can stay the same when you move clouds. What changes is the collector in the middle and who runs it.
 
@@ -177,8 +182,8 @@ On AWS, the [recommended path](https://docs.aws.amazon.com/AmazonCloudWatch/late
 - **Azure SQL Hyperscale geo-replicas.** Hyperscale databases can now have [up to four geo-replicas](https://azure.microsoft.com/updates?id=582195) (GA). According to the [docs](https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale-replicas?view=azuresql), these are readable secondaries in the same or another region, and each one must be on a different logical server from the primary. Compare: [Aurora Global Database vs Azure SQL failover groups](/compare/aws-aurora-global-database-vs-azure-sql-failover-groups/).
 - **Immutable point-in-time backups for Azure Database for PostgreSQL.** [PITR immutability](https://azure.microsoft.com/updates?id=582185) (preview) prevents point-in-time recovery backups from being deleted or changed during the retention period.
 - **Application Gateway hides its identity.** You can now [remove gateway-identifying details](https://azure.microsoft.com/updates?id=582734) from the `Server` response header and default error pages (GA).
-- **Cloud WAN Policy Dry Run.** AWS Cloud WAN can now [preview a core network policy change](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-cloud-wan-policy-dry-run/). It compares the routes the new policy would produce with the current routes in every segment and edge location, and it doesn't change how traffic is forwarded. It works with the networking capability of the Ops Agent from our [day 3 post](/blog/reinvent-2026-day-3-aurora-branches-ops-agent/). Compare: [Cloud WAN vs Azure Virtual WAN](/compare/aws-cloud-wan-vs-azure-virtual-wan/) and [AWS Cloud WAN vs Google Cloud WAN](/compare/aws-cloud-wan-vs-gcp-cloud-wan/).
-- **Claude Managed Agents for Amazon Bedrock.** This [preview](https://aws.amazon.com/about-aws/whats-new/2026/12/claude-managed-agents-amazon-bedrock-preview/) runs Anthropic's agent service inside AWS. Agents' tools and code run in your own account, access goes through IAM, and activity is logged in CloudTrail and CloudWatch. It's in 14 Regions, and there's no extra charge for the service itself: you pay for the Claude models and AWS resources your agents use.
+- **Cloud WAN Policy Dry Run.** AWS Cloud WAN can now [preview a core network policy change](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-cloud-wan-policy-dry-run/). It compares the routes the new policy would produce with the current routes in every segment and edge location, and the dry run leaves live routing untouched. It works with the networking capability of the Ops Agent from our [day 3 post](/blog/reinvent-2026-day-3-aurora-branches-ops-agent/). Compare: [Cloud WAN vs Azure Virtual WAN](/compare/aws-cloud-wan-vs-azure-virtual-wan/) and [AWS Cloud WAN vs Google Cloud WAN](/compare/aws-cloud-wan-vs-gcp-cloud-wan/).
+- **Claude Managed Agents for Amazon Bedrock.** This [preview](https://aws.amazon.com/about-aws/whats-new/2026/12/claude-managed-agents-amazon-bedrock-preview/) runs Anthropic's agent service inside AWS. The tools and code an agent runs execute inside your AWS account, access goes through IAM, and activity is logged in CloudTrail and CloudWatch. It's in 14 Regions, and there's no extra charge for the service itself: you're billed for model usage and for any AWS resources the agents consume.
 
 ## Certifications
 
